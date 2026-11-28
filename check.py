@@ -14,7 +14,9 @@ import argparse
 import os
 import sys
 
+from qc import structure
 from qc.flags import write_flags
+from qc.loader import load_pack
 
 
 def find_pack_root(path: str) -> str:
@@ -42,6 +44,14 @@ def find_pack_root(path: str) -> str:
     )
 
 
+# Each layer is a module exposing run(pack) -> list[Flag]. They are ordered
+# cheapest-and-most-certain first, so that a pack that fails to parse still
+# produces useful output.
+LAYERS = [
+    ("structure", structure),
+]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="check.py",
@@ -60,8 +70,16 @@ def main(argv=None) -> int:
 
     pack = find_pack_root(os.path.abspath(os.path.expanduser(args.pack)))
 
+    data = load_pack(pack)
+    for w in data.warnings:
+        print(f"note: {w}", file=sys.stderr)
+
     flags = []
-    # Checks are registered here as each layer lands.
+    for name, layer in LAYERS:
+        found = layer.run(data)
+        if args.verbose:
+            print(f"  {name:12s} {len(found):3d} flag(s)", file=sys.stderr)
+        flags.extend(found)
 
     n = write_flags(flags, args.out)
     print(f"{n} flag(s) written to {os.path.abspath(args.out)}")
