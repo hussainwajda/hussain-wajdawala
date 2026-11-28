@@ -18,7 +18,7 @@ from .config import (BRIDGE_HOURS, PRESSURE_ELEVATION_TOLERANCE_HPA,
 from .flags import Flag
 from .loader import Pack, StationData
 from .physics import barometric_pressure
-from .util import fmt, median
+from .util import fmt, median, plural
 
 
 def _bridged_runs(times, hit, bridge: timedelta):
@@ -75,7 +75,8 @@ def check_station(sd: StationData) -> List[Flag]:
                     start=a, end=b,
                     issue=f"{ch.label} outside physical limits",
                     action="exclude",
-                    note=(f"{n} reading(s) between {min(bad):g} and {max(bad):g} "
+                    note=(f"{plural(n, 'reading')} between {min(bad):g} and "
+                          f"{max(bad):g} "
                           f"{ch.unit}, outside the possible range "
                           f"{lo:g} to {hi:g}; a reading that cannot exist "
                           f"cannot be averaged with ones that can."),
@@ -116,7 +117,7 @@ def check_station(sd: StationData) -> List[Flag]:
             if spikes:
                 vs = [v for _, v in spikes]
                 distinct = sorted(set(vs))
-                repeat = (f" The same {len(distinct)} value(s) "
+                repeat = (f" The same {plural(len(distinct), 'value')} "
                           f"({', '.join(f'{v:g}' for v in distinct)}) recur, which is "
                           f"what a sensor's own error code looks like, not weather."
                           if len(distinct) < len(vs) else "")
@@ -125,7 +126,8 @@ def check_station(sd: StationData) -> List[Flag]:
                     start=spikes[0][0], end=spikes[-1][0],
                     issue=f"{ch.label} single-reading spikes",
                     action="exclude",
-                    note=(f"{len(spikes)} isolated reading(s) jump by more than "
+                    note=(f"{plural(len(spikes), 'isolated reading')} jump by "
+                          f"more than "
                           f"{limit:g} {ch.unit} and return to the previous value at "
                           f"the next reading, which the atmosphere cannot do."
                           + repeat

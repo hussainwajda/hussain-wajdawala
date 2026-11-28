@@ -84,3 +84,21 @@ def contiguous_runs(flags: Sequence[bool], times: Sequence[datetime],
     if start is not None and len(flags) - start >= min_len:
         out.append((times[start], times[-1], len(flags) - start))
     return out
+
+
+def plural(n: int, singular: str, plural_form: Optional[str] = None) -> str:
+    """"1 reading" / "451 readings" - notes are read by people, not parsers."""
+    word = singular if n == 1 else (plural_form or singular + "s")
+    return f"{n} {word}"
+
+
+def duration_words(td) -> str:
+    """A length of time as somebody would say it, not as a timedelta prints."""
+    minutes = int(round(td.total_seconds() / 60))
+    if minutes < 60:
+        return plural(minutes, "minute")
+    hours = minutes / 60.0
+    if hours < 48:
+        return (f"{hours:.0f} hours" if abs(hours - round(hours)) < 0.05
+                else f"{hours:.1f} hours")
+    return f"{hours / 24:.1f} days"

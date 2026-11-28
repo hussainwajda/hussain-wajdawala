@@ -17,7 +17,7 @@ from .config import (MIN_REPORTABLE_GAP_MIN, SEV_ALL_CHANNELS, SEV_EPISODE,
                      SEV_INFO)
 from .flags import Flag
 from .loader import Pack, StationData
-from .util import fmt
+from .util import duration_words, fmt, plural
 
 
 def _values_match(a, b) -> bool:
@@ -153,7 +153,8 @@ def check_station(sd: StationData) -> List[Flag]:
                 start=a + step, end=b - step,
                 issue="no data",
                 action="keep",
-                note=(f"{missing} of records are absent ({n} intervals); the "
+                note=(f"{duration_words(missing)} of records are absent "
+                      f"({plural(n, 'interval')}); the "
                       f"readings either side are unaffected, but any total or "
                       f"average covering this window is based on less data than "
                       f"it looks."),
@@ -167,7 +168,7 @@ def check_station(sd: StationData) -> List[Flag]:
                 start=times[0], end=times[-1],
                 issue="scattered short dropouts",
                 action="keep",
-                note=(f"{small} gap(s) shorter than {MIN_REPORTABLE_GAP_MIN} "
+                note=(f"{plural(small, 'gap')} shorter than {MIN_REPORTABLE_GAP_MIN} "
                       f"minutes, {small_total} in total, spread across the record; "
                       f"too small to affect a daily or monthly mean."),
                 severity=SEV_INFO, check="structure.small_gaps",

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ridgeline network data review</title>
+<style>
+  @page { size: A4 portrait; margin: 14mm 15mm; }
+  :root {
+    --ink: #1a1a1a; --soft: #5c5c5c; --rule: #d6d2cc; --paper: #fdfcfa;
+    --use: #2f6b4f; --fix: #9a6a12; --drop: #a33327; --none: #8a8a8a;
+    --wash-use: #e8f0ea; --wash-fix: #faf0dd; --wash-drop: #f8e6e3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 9.3pt/1.45 "Iowan Old Style", Georgia, "Times New Roman", serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .sheet { max-width: 180mm; margin: 0 auto; padding: 10mm 0; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 5px; }
+  h1 { font-size: 15pt; margin: 0; letter-spacing: -.1px; }
+  .sub { color: var(--soft); font-size: 8.4pt; margin-top: 2px; }
+  h2 {
+    font: 600 8pt/1 ui-sans-serif, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .09em; color: var(--soft);
+    margin: 13px 0 5px; padding-bottom: 3px; border-bottom: 1px solid var(--rule);
+  }
+  p { margin: 0 0 6px; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .answers > div { min-width: 0; }
+  ol { margin: 4px 0 0 16px; padding: 0; }
+  ol li { margin-bottom: 3px; }
+  .runner { color: var(--soft); margin-top: 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  .grid th, .grid td { border: 1px solid var(--rule); padding: 2px 3px; }
+  .grid thead th {
+    font: 600 7.4pt/1.15 ui-sans-serif, system-ui, sans-serif;
+    color: var(--soft); text-align: center; vertical-align: bottom;
+    border: 0; border-bottom: 1px solid var(--rule);
+  }
+  .grid tbody th {
+    text-align: left; font-weight: 600; font-size: 8.4pt; white-space: nowrap;
+    border-left: 0;
+  }
+  .grid tbody th span {
+    display: block; font-weight: 400; font-size: 7.2pt; color: var(--soft);
+  }
+  .grid td { text-align: center; font-size: 11pt; line-height: 1.1; }
+  .grid td em { display: block; font: 400 6.4pt/1 sans-serif; font-style: normal; }
+  td.use  { color: var(--use);  background: var(--wash-use); }
+  td.fix  { color: var(--fix);  background: var(--wash-fix); }
+  td.drop { color: var(--drop); background: var(--wash-drop); }
+  td.none { color: var(--none); background: #f0efed; }
+  .key { font-size: 7.6pt; color: var(--soft); margin-top: 4px; }
+  .key b { font-weight: 400; }
+  .key .use { color: var(--use); } .key .fix { color: var(--fix); }
+  .key .drop { color: var(--drop); } .key .none { color: var(--none); }
+  .list td { border-bottom: 1px solid var(--rule); padding: 3px 5px 3px 0;
+              vertical-align: top; font-size: 8.1pt; }
+  .list td.w { white-space: nowrap; }
+  .list td.a { font: 600 7.3pt ui-sans-serif, system-ui, sans-serif;
+                text-transform: uppercase; letter-spacing: .04em; }
+  .list td.exclude { color: var(--drop); }
+  .list td.correct { color: var(--fix); }
+  .list td.keep { color: var(--use); }
+  footer { margin-top: 11px; padding-top: 5px; border-top: 1px solid var(--rule);
+            color: var(--soft); font-size: 7.6pt; }
+  @media print { .sheet { padding: 0; max-width: none; } }
+</style></head>
+<body><div class="sheet">
+
+<header>
+  <h1>Ridgeline Schools Weather Network — data review</h1>
+  <div class="sub">01 March to 11 April 2025 · 8 stations ·
+    12 problems found · prepared for the network coordinator</div>
+</header>
+
+<h2>The two decisions</h2>
+<div class="answers">
+  <div>
+    <p><strong>What can go in the spring summary.</strong>
+    Most of it. S01 came through
+    the six weeks with nothing wrong at all. Everywhere else, the problems are
+    confined to one column or one stretch of dates, so the sensible thing is to
+    leave out the marked periods rather than drop any station entirely — the
+    table below says which. Four things must
+    be put right before the figures are used, and all of them are office work rather than field work:
+    S02&#8217;s pressure, S05&#8217;s position on the station list, S06&#8217;s clock and S08&#8217;s repeated day.</p>
+    <p>Rain and wind need the most care. S04's gauge caught nothing for ten
+    days and then emptied itself in half an hour, so its spring rainfall total
+    is <em>meaningless</em> unless those dates come out. S07's wind has been
+    far too low since late March and cannot be rescued by arithmetic.</p>
+  </div>
+  <div>
+    <p><strong>Where to send the technician.</strong></p>
+    
+        <p><strong>S06
+        South Hills Fire Station</strong> — logger clock 6.00 h behind UTC.
+        It is the only fault still running at the end of the record that spoils
+        <em>every</em> column rather than one, and it is the one that can be
+        put right inside the hour.</p>
+        <ol>
+          <li><strong>First, before touching anything:</strong> write down what
+          the logger's screen says the time is, and what the GPS screen says.
+          That single comparison confirms the fault and proves the fix.</li>
+          <li>Set the logger clock to UTC, not local time, and turn on GPS time
+          sync if the logger offers it. The clock was last set from the screen
+          after a battery change, and the screen shows local time.</li>
+          <li>Check the backup battery, since the clock only came adrift
+          because the main battery went flat and the logger restarted.</li>
+          <li>Leave the old data alone. It is recoverable in the office by
+          adding six
+          hours;
+          what the visit has to stop is the next six weeks going the same way.</li>
+        </ol>
+        <p class="runner"><strong>Not S07
+        Riverbend Farm</strong>, although its
+        wind speed is also still wrong. That
+        fault costs one column instead of all of them, and putting it right
+        needs a figure or a part that nobody has on hand yet. Order that now
+        and make it the visit after.</p>
+  </div>
+</div>
+
+<h2>Station by station</h2>
+<table class="grid">
+  <thead><tr><th></th>
+    <th>Temperature</th><th>Humidity</th><th>Pressure</th><th>Wind speed</th><th>Wind direction</th><th>Rain</th><th>Sunlight</th>
+  </tr></thead>
+  <tbody><tr><th>S01<span>Saddle Ridge Hut</span></th><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td></tr><tr><th>S02<span>North Mesa School</span></th><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="fix" title="Use once corrected">◐</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td></tr><tr><th>S03<span>Valley Library</span></th><td class="drop" title="Leave out for the dates shown">○<em>3d</em></td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td></tr><tr><th>S04<span>Foothills Community Garden</span></th><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="drop" title="Leave out for the dates shown">○<em>10d</em></td><td class="use" title="Fine to use">●</td></tr><tr><th>S05<span>Eastside Rec Centre</span></th><td class="use" title="Fine to use">●</td><td class="drop" title="Leave out for the dates shown">○<em>3d</em></td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td></tr><tr><th>S06<span>South Hills Fire Station</span></th><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td></tr><tr><th>S07<span>Riverbend Farm</span></th><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="drop" title="Leave out for the dates shown">○<em>16d</em></td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td><td class="use" title="Fine to use">●</td></tr><tr><th>S08<span>Plains Grange Hall</span></th><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td><td class="fix" title="Use once corrected">◐</td></tr></tbody>
+</table>
+<div class="key">
+  <b class="use">●</b> fine to use &nbsp;
+  <b class="fix">◐</b> use once corrected in the office &nbsp;
+  <b class="drop">○</b> leave out the dates listed below &nbsp;
+  <b class="none">·</b> no data recorded &nbsp;·&nbsp;
+  the small number is roughly how many days are affected.
+</div>
+
+<h2>Every problem found, and what to do with it</h2>
+<table class="list"><tbody><tr><td class="w">S06</td><td class="w">Everything</td><td class="w">24 Mar – 11 Apr</td><td class="a correct">correct</td><td>The receiver&#x27;s own sentences put the true time 21599 s ahead of the logger&#x27;s timestamp, which is 6 h to within the second of jitter the receiver itself shows, across 430 sentences from 2025-03-24 16:00.</td></tr><tr><td class="w">S02</td><td class="w">Pressure</td><td class="w">22 Mar – 11 Apr</td><td class="a correct">correct</td><td>From 2025-03-22 00:00 this station sits +8.3 hPa from the rest of the network, having tracked them to within 0.35 for the 21 days before.</td></tr><tr><td class="w">S03</td><td class="w">Temperature</td><td class="w">18 Mar – 21 Mar</td><td class="a exclude">exclude</td><td>481 consecutive readings of exactly 6.5 degC over 80.2 hours, from 2025-03-18 06:00 to 2025-03-21 14:00.</td></tr><tr><td class="w">S04</td><td class="w">Rain</td><td class="w">23 Mar – 01 Apr</td><td class="a exclude">exclude</td><td>0.2 mm recorded here between 2025-03-23 and 2025-04-01 while the rest of the network averaged 30.6 mm.</td></tr><tr><td class="w">S05</td><td class="w">Humidity</td><td class="w">07 Mar – 11 Mar</td><td class="a exclude">exclude</td><td>451 readings between 101 and 105 %, outside the possible range 0 to 100. A reading that cannot exist cannot be averaged with ones that can.</td></tr><tr><td class="w">S07</td><td class="w">Wind speed</td><td class="w">27 Mar – 11 Apr</td><td class="a exclude">exclude</td><td>From 2025-03-27 00:00 this station reads 0.24 times the rest of the network (-76%), having tracked them to within 0.07 for the 26 days before.</td></tr><tr><td class="w">S03</td><td class="w">Temperature</td><td class="w">05 Mar – 08 Apr</td><td class="a exclude">exclude</td><td>4 isolated readings jump by more than 5 degC and return to the previous value at the next reading, which the atmosphere cannot do.</td></tr><tr><td class="w">S04</td><td class="w">Rain</td><td class="w">02 Apr</td><td class="a exclude">exclude</td><td>33.4 mm across 3 consecutive intervals (2025-04-02 16:10 to 2025-04-02 16:30), while the rest of the network recorded 0.6 mm across the whole day.</td></tr><tr><td class="w">S08</td><td class="w">Everything</td><td class="w">05 Apr</td><td class="a correct">correct</td><td>144 records repeating 2025-04-05 00:00-2025-04-05 23:50 are appended after 2025-04-11 23:50 and are identical to the earlier copies in every column, so the repeat carries no new information.</td></tr><tr><td class="w">S08</td><td class="w">Everything</td><td class="w">16 Mar – 18 Mar</td><td class="a keep">keep</td><td>35.7 hours of records are absent (214 intervals).</td></tr><tr><td class="w">S05</td><td class="w">Station details</td><td class="w">whole period</td><td class="a correct">correct</td><td>stations.csv places this station at 39.5700, -104.8957 but its own receiver reports 39.7540, -104.8957 in every fix, 20.5 km away, with the fixes scattered by only 2 m.</td></tr><tr><td class="w">S02</td><td class="w">Station details</td><td class="w">whole period</td><td class="a keep">keep</td><td>30 of 1174 sentences (2.6%) fail their own checksum, against 0.3% typical across the network.</td></tr></tbody></table>
+
+<h2>What I am least sure of</h2>
+<p><strong>S02's
+        pressure.</strong>
+        I am confident the reading changed and by how much, because the station
+        matched its neighbours closely for weeks beforehand. I am less confident
+        that subtracting one fixed figure is right for the whole period, since
+        nobody has checked the instrument since. One reading against a known-good
+        barometer would settle it.</p>
+<p><strong>When S04's rain gauge first blocked.</strong> I can show it was
+catching nothing from 23 March, because the other seven stations recorded
+30 mm and it recorded 0.2 mm. I cannot tell when the leaves first started
+cutting the catch rather than stopping it, so the days before the 23rd may be
+low by an unknown amount rather than simply absent.</p>
+
+<footer>
+  Produced by <code>check.py</code> from the logger files, the GPS sentences and
+  the station list. The volunteers' maintenance notes were used only to confirm
+  what the readings already showed — two of these problems have no note against
+  them, and four notes turned out to describe no problem at all.
+  Every flagged period and the reasoning behind it is in <code>flags.csv</code>.
+</footer>
+</div></body></html>

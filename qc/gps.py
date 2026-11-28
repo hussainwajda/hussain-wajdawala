@@ -24,7 +24,7 @@ from .config import (CHECKSUM_MIN_RATE, CHECKSUM_NETWORK_MULTIPLE,
                      SEV_ALL_CHANNELS, SEV_INFO, SEV_METADATA)
 from .flags import Flag
 from .loader import Pack
-from .util import fmt, median, parse_timestamp
+from .util import fmt, median, parse_timestamp, plural
 
 
 # --------------------------------------------------------------------------
@@ -230,7 +230,8 @@ def check_clock(pack: Pack, gf: GpsFile) -> List[Flag]:
                      f"across the stretch, which is a clock running free rather "
                      f"than one set wrongly")
         elif whole_hour:
-            cause = (f"the offset is {abs(round(hours)):.0f} whole hour(s), the "
+            cause = (f"the offset is exactly "
+                     f"{plural(abs(round(hours)), 'hour')}, the "
                      f"signature of a logger set to local time and labelled UTC "
                      f"rather than a clock that has drifted")
         else:
