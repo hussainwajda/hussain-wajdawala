@@ -293,3 +293,15 @@ def default_stations() -> List[SynthStation]:
         SynthStation("N14", "Mill Bridge", 44.5600, -72.7700, 300),
         SynthStation("N15", "Pine Flats", 44.2200, -72.1500, 650),
     ]
+
+
+def western_stations() -> List[SynthStation]:
+    """A mountain-front network like the real one: far west, so that daylight
+    straddles the UTC date boundary and the binning artefact is visible."""
+    return [
+        SynthStation("W21", "Ridge Hut", 39.8946, -105.5649, 2210),
+        SynthStation("W22", "Mesa School", 40.0352, -105.2308, 1623),
+        SynthStation("W23", "Valley Library", 40.1757, -105.1472, 1523),
+        SynthStation("W24", "Garden", 39.7540, -105.1460, 1763),
+        SynthStation("W25", "Rec Centre", 39.5700, -104.8957, 1644),
+    ]
