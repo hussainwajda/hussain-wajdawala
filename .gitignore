@@ -1,0 +1,21 @@
+# ---------------------------------------------------------------------------
+# The assignment data pack must never be committed (brief: "Do not commit the
+# data pack to your repository"). These rules are deliberately broad.
+# ---------------------------------------------------------------------------
+ridgeline_data_pack*/
+*_data_pack*/
+**/*.nmea
+tests/_tmp/
+tests/_synthetic/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
