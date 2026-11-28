@@ -85,3 +85,28 @@ ELEVATION_TOLERANCE_M = 50.0
 # a multiple of the network, and an absolute rate worth a technician's time.
 CHECKSUM_NETWORK_MULTIPLE = 4.0
 CHECKSUM_MIN_RATE = 0.015
+
+# --- Layer 4: comparison with the rest of the network ----------------------
+# Fewer stations than this and there is no majority to be the reference.
+NETWORK_MIN_STATIONS = 4
+# A step has to hold for this many days before it is a fault and not weather.
+NETWORK_MIN_DAYS = 4
+
+# The smallest change in a station's standing against its neighbours worth
+# reporting. These are set from the day-to-day scatter the network actually
+# shows once height has been allowed for: comfortably above the noise, well
+# below any of the faults in the pack. Multiplicative channels are in natural
+# logs, so 0.25 is about a quarter either way.
+NETWORK_STEP = {
+    "temp": 1.5,          # degC
+    "pressure": 2.0,      # hPa, after reduction to sea level
+    "humidity": 8.0,      # %
+    "wind_speed": 0.25,   # log ratio
+    "irradiance": 0.20,   # log ratio
+}
+
+# Rain is compared by accumulation over a window, because any single interval
+# is almost always zero at every station.
+RAIN_WINDOW_DAYS = 7
+RAIN_MIN_NETWORK_MM = 10.0    # below this there is nothing to have missed
+RAIN_BLOCKED_RATIO = 0.15     # catching under a seventh of the network

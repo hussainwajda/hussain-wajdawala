@@ -14,7 +14,7 @@ import argparse
 import os
 import sys
 
-from qc import bounds, gps, persistence, solar, structure
+from qc import bounds, gps, network, persistence, solar, structure
 from qc.flags import write_flags
 from qc.loader import load_pack
 
@@ -53,6 +53,7 @@ LAYERS = [
     ("persistence", persistence),
     ("gps", gps),
     ("solar", solar),
+    ("network", network),
 ]
 
 
