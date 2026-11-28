@@ -120,14 +120,17 @@ def _daily_noon_offsets(sd: StationData, column: str, lat: float, lon: float,
         peak = max(v for _, v in rows)
         if peak < 300 or total <= 0:
             continue                      # too dull to locate the sun
-        # Irradiance-weighted midpoint of the day, in minutes from the day's
-        # own midnight: robust to a single cloudy hour in a way a peak is not.
-        origin = datetime.combine(day, datetime.min.time()) - timedelta(hours=lon / 15.0)
-        observed = sum(((t - origin).total_seconds() / 60.0) * v
+        # Measure straight against the moment the sun is highest, as an actual
+        # instant rather than a minutes-past-midnight figure. Both quantities
+        # then live on the same absolute timeline and no longitude or
+        # hemisphere can put them on different days from one another.
+        noon = (datetime.combine(day, datetime.min.time())
+                + timedelta(minutes=solar_noon_utc_minutes(day, lon)))
+        # Irradiance-weighted midpoint of the day: robust to a single cloudy
+        # hour in a way that taking the single brightest reading is not.
+        observed = sum(((t - noon).total_seconds() / 60.0) * v
                        for t, v in rows) / total
-        expected = solar_noon_utc_minutes(day, lon) - (origin - datetime.combine(
-            origin.date(), datetime.min.time())).total_seconds() / 60.0
-        out.append((day, observed - expected, peak))
+        out.append((day, observed, peak))
     return out
 
 
