@@ -61,3 +61,27 @@ SPIKE_NOISE_MULTIPLE = 3.0
 # case. Expressed as a duration, not a row count, so a five-minute logger gets
 # the same physical threshold rather than twice the sensitivity.
 STUCK_HOURS = 6.0
+
+# --- Layer 3a: the GPS receiver --------------------------------------------
+# A logger disciplined by GPS should agree with it to the second. A minute of
+# disagreement is already far outside anything sync or rounding explains, and
+# well under the ten-minute interval, so it cannot be an off-by-one row.
+CLOCK_TOLERANCE_S = 60.0
+
+# A sustained offset has to be sustained: a handful of odd sentences is a bad
+# receiver, not a wrong clock.
+CLOCK_MIN_SENTENCES = 6
+
+# Single-point GPS is good to roughly ten metres. Anything past 150 m is a
+# different place, not a worse fix.
+POSITION_TOLERANCE_M = 150.0
+
+# GPS height is markedly worse than GPS position, and the geoid correction is
+# another source of error, so this is deliberately loose.
+ELEVATION_TOLERANCE_M = 50.0
+
+# A receiver whose sentences fail their own checksum this much more often than
+# its neighbours has a wiring or antenna problem. Both conditions must hold:
+# a multiple of the network, and an absolute rate worth a technician's time.
+CHECKSUM_NETWORK_MULTIPLE = 4.0
+CHECKSUM_MIN_RATE = 0.015

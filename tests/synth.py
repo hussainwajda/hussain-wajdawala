@@ -267,6 +267,14 @@ def apply_fault(f, st, rows, gps_offsets, meta):
         a, b = f["start"], f["end"]
         rows = rows + [[t, dict(v)] for t, v in rows if a <= t <= b]
 
+    elif kind == "clock_drift":
+        # A free-running clock: the logger slips steadily against GPS.
+        keys = sorted(gps_offsets)
+        base = f.get("at", keys[0])
+        span = max(1e-9, (keys[-1] - base).total_seconds() / 86400.0)
+        gps_offsets = {g: (f["seconds_per_day"] * (g - base).total_seconds() / 86400.0
+                           if g >= base else 0.0) for g in keys}
+
     elif kind == "sheet_typo":
         meta[f["field"]] = f["value"]
 

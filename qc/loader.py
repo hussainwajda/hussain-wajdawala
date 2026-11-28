@@ -105,6 +105,9 @@ class Pack:
     gps_paths: Dict[str, str]
     log_entries: List[LogEntry]
     warnings: List[str] = field(default_factory=list)
+    # Filled in by the GPS layer; the solar check and the report reuse it
+    # rather than parsing every NMEA file a second time.
+    gps_files: dict = field(default_factory=dict)
 
     def log_for(self, station_id: str, start: datetime, end: datetime,
                 slack_days: int = 2) -> List[LogEntry]:
@@ -250,4 +253,4 @@ def load_pack(root: str) -> Pack:
                         "will be skipped")
 
     entries = load_maintenance_log(root, set(data) | set(stations))
-    return Pack(root, stations, data, gps, entries, warnings)
+    return Pack(root, stations, data, gps, entries, warnings, {})
