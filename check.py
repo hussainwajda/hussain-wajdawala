@@ -14,9 +14,15 @@ import argparse
 import os
 import sys
 
-from qc import bounds, gps, network, persistence, solar, structure
-from qc.flags import write_flags
-from qc.loader import load_pack
+# Put this file's own directory on the import path before reaching for qc/.
+# Python normally does that for you, but not under -I or -P, and not when the
+# program is reached through a symlink on PATH. One line here means the single
+# command in the README works however somebody chooses to run it.
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from qc.flags import write_flags  # noqa: E402
+from qc.loader import load_pack  # noqa: E402
+from qc.pipeline import run as run_checks  # noqa: E402
 
 
 def find_pack_root(path: str) -> str:
@@ -44,19 +50,6 @@ def find_pack_root(path: str) -> str:
     )
 
 
-# Each layer is a module exposing run(pack) -> list[Flag]. They are ordered
-# cheapest-and-most-certain first, so that a pack that fails to parse still
-# produces useful output.
-LAYERS = [
-    ("structure", structure),
-    ("bounds", bounds),
-    ("persistence", persistence),
-    ("gps", gps),
-    ("solar", solar),
-    ("network", network),
-]
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="check.py",
@@ -79,12 +72,16 @@ def main(argv=None) -> int:
     for w in data.warnings:
         print(f"note: {w}", file=sys.stderr)
 
-    flags = []
-    for name, layer in LAYERS:
-        found = layer.run(data)
-        if args.verbose:
-            print(f"  {name:12s} {len(found):3d} flag(s)", file=sys.stderr)
-        flags.extend(found)
+    def report(name, count, before=None):
+        if not args.verbose:
+            return
+        if before is None:
+            print(f"  {name:12s} {count:3d} finding(s)", file=sys.stderr)
+        else:
+            print(f"  {name:12s} {before} finding(s) -> {count} problem(s)",
+                  file=sys.stderr)
+
+    flags = run_checks(data, on_layer=report)
 
     n = write_flags(flags, args.out)
     print(f"{n} flag(s) written to {os.path.abspath(args.out)}")

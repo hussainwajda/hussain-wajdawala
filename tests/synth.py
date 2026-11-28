@@ -67,6 +67,22 @@ def _ar1(state: Dict[str, float], key: str, rng: random.Random,
     return nxt
 
 
+def _soft_limit(x: float, lo: float, hi: float) -> float:
+    """Approach the limits of the range instead of flattening onto them.
+
+    A humidity sensor near saturation reads 97, 99, 98, 100, 99 - it does not
+    sit on exactly one number for hours. Clamping with min()/max() produced
+    long flat runs that the persistence check correctly called stuck, which
+    was the generator lying rather than the check misfiring.
+    """
+    span = (hi - lo) / 8.0
+    if x > hi - span:
+        return hi - span * math.exp(-(x - (hi - span)) / span)
+    if x < lo + span:
+        return lo + span * math.exp(-((lo + span) - x) / span)
+    return x
+
+
 def _weather(st: SynthStation, t: datetime, rng: random.Random,
              synoptic: Dict[datetime, float],
              state: Optional[Dict[str, float]] = None) -> Dict[str, float]:
@@ -82,8 +98,9 @@ def _weather(st: SynthStation, t: datetime, rng: random.Random,
     diurnal = 8.0 * sin_e - 2.0
     temp = (seasonal + lapse + diurnal * (1 - 0.5 * cloud)
             + _ar1(state, "t", rng, 0.6, 0.90))
-    rh = max(4.0, min(99.0, 70 - 2.2 * (temp - seasonal - lapse)
-                      + 25 * cloud + _ar1(state, "h", rng, 4.0, 0.92)))
+    rh_raw = (70 - 2.2 * (temp - seasonal - lapse) + 25 * cloud
+              + _ar1(state, "h", rng, 4.0, 0.92))
+    rh = _soft_limit(rh_raw, 3.0, 100.0)
     pressure = (barometric(st.elev) + 6 * math.sin(2 * math.pi * day / 11.0)
                 + _ar1(state, "p", rng, 0.8, 0.98))
     wind = max(0.0, 9 + 14 * cloud + 6 * sin_e

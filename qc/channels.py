@@ -28,6 +28,11 @@ class Channel:
     # weather is calm. None hours means "indefinitely".
     floor: Optional[float] = None
     floor_max_hours: Optional[float] = None
+    # How long a reading may sit exactly on a limit of its own range. Some
+    # limits are physical states a station can genuinely be in for a while -
+    # saturated air is the obvious one - and a network on a foggy coast would
+    # otherwise be flagged every autumn. None means the ordinary threshold.
+    boundary_max_hours: Optional[float] = None
     # Readings come in whole multiples of the instrument's resolution.
     quantised: bool = False
     # Scale the hard maximum and the rate limit with the logging interval.
@@ -51,6 +56,9 @@ _REGISTRY: Dict[str, Channel] = {
         # strong reading, it is not a reading.
         hard=(0.0, 100.0),
         max_rate_per_hour=150.0,
+        # Twice the longest honest spell at exactly 100 % anywhere in this
+        # pack, and still far short of the three days S05 managed.
+        boundary_max_hours=12.0,
         # Saturation is deliberately *not* treated as a floor. Across this
         # network the longest honest spell at exactly 100 % is two and a half
         # hours of fog; a sensor that holds it for days has stopped measuring,

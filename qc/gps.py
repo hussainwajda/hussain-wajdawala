@@ -235,10 +235,12 @@ def check_clock(pack: Pack, gf: GpsFile) -> List[Flag]:
                      f"rather than a clock that has drifted")
         else:
             cause = "the offset is steady, so the clock was set wrongly and has held"
-        measured = (f"{abs(level):.0f} s, which is "
-                        f"{abs(round(hours)):.0f} h to within the second of jitter "
-                        f"the receiver itself shows"
-                        if whole_hour and abs(level) > 60 else f"{abs(level):.0f} s")
+        direction = "ahead of" if level < 0 else "behind"
+        measured = (f"{abs(level):.0f} s {direction} the logger's timestamp, which "
+                    f"is {abs(round(hours)):.0f} h to within the second of jitter "
+                    f"the receiver itself shows"
+                    if whole_hour and abs(level) > 60
+                    else f"{abs(level):.0f} s {direction} the logger's timestamp")
         correction = -round(hours) if whole_hour else -level / 3600.0
         flags.append(Flag(
             station_id=gf.station_id, channel="all",
@@ -246,9 +248,8 @@ def check_clock(pack: Pack, gf: GpsFile) -> List[Flag]:
             issue=f"logger clock {abs(hours):.2f} h "
                   f"{'behind' if level < 0 else 'ahead of'} UTC",
             action="correct",
-            note=(f"the receiver's own sentences put the true time {measured} "
-                  f"{'ahead of' if level < 0 else 'behind'} the "
-                  f"logger's timestamp, across {len(seg['values'])} sentences from "
+            note=(f"the receiver's own sentences put the true time {measured}, "
+                  f"across {len(seg['values'])} sentences from "
                   f"{fmt(seg['start'])}; {cause}. Every channel at this station is "
                   f"labelled with the wrong time for this stretch; add "
                   f"{correction:+.2f} h to each timestamp to put it back."),

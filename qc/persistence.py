@@ -79,10 +79,20 @@ def check_station(sd: StationData) -> List[Flag]:
                 ))
                 continue
 
-            if length < stuck_min:
+            on_boundary = (ch is not None and ch.hard is not None
+                           and value in ch.hard
+                           and ch.boundary_max_hours is not None)
+            if on_boundary:
+                if hours <= ch.boundary_max_hours:
+                    continue
+            elif length < stuck_min:
                 continue
             label = ch.label if ch else column
             unit = f" {ch.unit}" if ch else ""
+            why = (f"{ch.label} can genuinely sit at {value:g} {ch.unit} for a "
+                   f"while, but not for {hours:.0f} hours; "
+                   if on_boundary else
+                   f"the readings either side move normally, so ")
             flags.append(Flag(
                 station_id=sd.station_id, channel=column,
                 start=times[a], end=times[b],
@@ -90,9 +100,8 @@ def check_station(sd: StationData) -> List[Flag]:
                 action="exclude",
                 note=(f"{length} consecutive readings of exactly {value:g}{unit} "
                       f"over {hours:.1f} hours, from {fmt(times[a])} to "
-                      f"{fmt(times[b])}; the readings either side move normally, so "
-                      f"this is the sensor holding its last value rather than "
-                      f"genuinely steady conditions."),
+                      f"{fmt(times[b])}; {why}this is the sensor holding its last "
+                      f"value rather than genuinely steady conditions."),
                 severity=SEV_CHANNEL_LONG if hours >= 24 else SEV_EPISODE,
                 check="persistence.stuck",
                 evidence={"value": value, "n": length, "hours": hours},

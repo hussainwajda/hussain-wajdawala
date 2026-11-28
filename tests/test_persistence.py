@@ -121,3 +121,30 @@ class TestIntervalIndependence(TempPack):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestSaturationIsARealState(TempPack):
+    """Air really does saturate; a foggy coast must not be flagged every week."""
+
+    def test_half_a_day_at_saturation_is_allowed(self):
+        a = START + timedelta(days=3)
+        pack = self.build([dict(station="N11", kind="peg", channel="rh_pct",
+                                start=a, end=a + timedelta(hours=10),
+                                value=100.0)])
+        self.assertEqual(self.flags(pack, "N11", "persistence.stuck"), [])
+
+    def test_three_days_at_saturation_is_not(self):
+        a = START + timedelta(days=3)
+        pack = self.build([dict(station="N11", kind="peg", channel="rh_pct",
+                                start=a, end=a + timedelta(days=3),
+                                value=100.0)])
+        fs = self.flags(pack, "N11", "persistence.stuck")
+        self.assertEqual(len(fs), 1)
+        self.assertIn("can genuinely sit at", fs[0].note)
+
+    def test_a_mid_range_value_still_gets_the_ordinary_threshold(self):
+        a = START + timedelta(days=3)
+        pack = self.build([dict(station="N11", kind="peg", channel="rh_pct",
+                                start=a, end=a + timedelta(hours=10),
+                                value=62.0)])
+        self.assertEqual(len(self.flags(pack, "N11", "persistence.stuck")), 1)
