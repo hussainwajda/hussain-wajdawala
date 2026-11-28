@@ -52,3 +52,12 @@ SPIKE_REQUIRES_RETURN = True
 # already full of spikes raises its own bar and under-reports, rather than
 # burying the coordinator in rows.
 SPIKE_NOISE_MULTIPLE = 3.0
+
+# --- Layer 2: persistence --------------------------------------------------
+# How long a reading may repeat exactly before the sensor is more likely stuck
+# than the weather is steady. Across the eight stations in this pack the
+# longest honest repeat of any channel is nineteen intervals, a little over
+# three hours of steady drizzle, so six hours is about twice the worst honest
+# case. Expressed as a duration, not a row count, so a five-minute logger gets
+# the same physical threshold rather than twice the sensitivity.
+STUCK_HOURS = 6.0
