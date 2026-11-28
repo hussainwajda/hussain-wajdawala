@@ -1,5 +1,5 @@
 Hussain Wajdawala
-TODO-your-email@example.com
+hussainwajda786@gmail.com
 TODO-unlisted-video-link
 Run: `python3 check.py /path/to/ridgeline_data_pack`
 
