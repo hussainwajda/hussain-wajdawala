@@ -50,10 +50,27 @@ class SynthStation:
         # What stations.csv will claim, which a fault may make wrong.
         self.sheet_lat = lat
         self.sheet_lon = lon
+        self.sheet_elev = elev
+
+
+def _ar1(state: Dict[str, float], key: str, rng: random.Random,
+         sigma: float, phi: float) -> float:
+    """One step of a mean-reverting random walk.
+
+    Real barometers and thermometers do not jitter independently from reading
+    to reading - the atmosphere has memory. Generating white noise instead
+    would make the spike check look better than it is.
+    """
+    prev = state.get(key, 0.0)
+    nxt = phi * prev + math.sqrt(max(0.0, 1 - phi * phi)) * rng.gauss(0, sigma)
+    state[key] = nxt
+    return nxt
 
 
 def _weather(st: SynthStation, t: datetime, rng: random.Random,
-             synoptic: Dict[datetime, float]) -> Dict[str, float]:
+             synoptic: Dict[datetime, float],
+             state: Optional[Dict[str, float]] = None) -> Dict[str, float]:
+    state = {} if state is None else state
     elev = solar_elevation(t, st.lat, st.lon)
     sin_e = max(0.0, math.sin(elev))
     day = t.timetuple().tm_yday
@@ -63,12 +80,14 @@ def _weather(st: SynthStation, t: datetime, rng: random.Random,
     seasonal = 6.0 + 6.0 * math.sin(2 * math.pi * (day - 80) / 365.25)
     lapse = -6.5 * (st.elev - 1500) / 1000.0
     diurnal = 8.0 * sin_e - 2.0
-    temp = seasonal + lapse + diurnal * (1 - 0.5 * cloud) + rng.gauss(0, 0.6)
+    temp = (seasonal + lapse + diurnal * (1 - 0.5 * cloud)
+            + _ar1(state, "t", rng, 0.6, 0.90))
     rh = max(4.0, min(99.0, 70 - 2.2 * (temp - seasonal - lapse)
-                      + 25 * cloud + rng.gauss(0, 4)))
-    pressure = barometric(st.elev) + 6 * math.sin(2 * math.pi * day / 11.0) \
-        + rng.gauss(0, 0.8)
-    wind = max(0.0, 9 + 14 * cloud + 6 * sin_e + rng.gauss(0, 3))
+                      + 25 * cloud + _ar1(state, "h", rng, 4.0, 0.92)))
+    pressure = (barometric(st.elev) + 6 * math.sin(2 * math.pi * day / 11.0)
+                + _ar1(state, "p", rng, 0.8, 0.98))
+    wind = max(0.0, 9 + 14 * cloud + 6 * sin_e
+                + _ar1(state, "w", rng, 3.0, 0.85))
     wdir = (230 + 70 * math.sin(2 * math.pi * day / 9.0) + rng.gauss(0, 25)) % 360
     rain = 0.0
     if cloud > 0.72 and rng.random() < 0.18:
@@ -118,13 +137,15 @@ def build_pack(root: str, stations: List[SynthStation],
         rng = random.Random(f"{seed}:{st.station_id}")
         step = timedelta(minutes=st.interval_min)
         rows = []
+        state: Dict[str, float] = {}
         t = start
         while t < end:
-            rows.append([t, _weather(st, t, rng, synoptic)])
+            rows.append([t, _weather(st, t, rng, synoptic, state)])
             t += step
         gps_times = [start + timedelta(hours=h) for h in range(days * 24)]
         gps_offsets = {g: 0.0 for g in gps_times}
-        meta = {"lat": st.sheet_lat, "lon": st.sheet_lon}
+        meta = {"lat": st.sheet_lat, "lon": st.sheet_lon,
+                "elev": st.sheet_elev}
 
         for fault in faults:
             if fault.get("station") != st.station_id:
@@ -145,6 +166,7 @@ def build_pack(root: str, stations: List[SynthStation],
                                   else f"{x:.0f}"))
                 fh.write(",".join(cells) + "\n")
         st.sheet_lat, st.sheet_lon = meta["lat"], meta["lon"]
+        st.sheet_elev = meta["elev"]
 
         if write_gps:
             with open(os.path.join(root, "gps", f"{st.station_id}.nmea"), "w",
@@ -171,7 +193,7 @@ def build_pack(root: str, stations: List[SynthStation],
                      "logger_interval_min\n")
             for st in stations:
                 fh.write(f"{st.station_id},{st.name},{st.sheet_lat},{st.sheet_lon},"
-                         f"{st.elev},2022-01-01,{st.interval_min}\n")
+                         f"{st.sheet_elev},2022-01-01,{st.interval_min}\n")
 
     if log_lines is not None:
         with open(os.path.join(root, "maintenance_log.md"), "w",

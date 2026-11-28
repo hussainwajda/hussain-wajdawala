@@ -14,7 +14,7 @@ import argparse
 import os
 import sys
 
-from qc import structure
+from qc import bounds, structure
 from qc.flags import write_flags
 from qc.loader import load_pack
 
@@ -49,6 +49,7 @@ def find_pack_root(path: str) -> str:
 # produces useful output.
 LAYERS = [
     ("structure", structure),
+    ("bounds", bounds),
 ]
 
 

@@ -27,3 +27,28 @@ REPORT_ALL_BACKWARD_STEPS = True
 # When stations.csv gives no usable logging interval, infer it from the most
 # common gap between consecutive records, but only if that gap dominates.
 INTERVAL_INFER_MIN_SHARE = 0.5
+
+# --- Layer 1: physical plausibility ---------------------------------------
+# A sensor that fails intermittently produces a flickering window rather than
+# a clean block. Runs separated by less than this are reported as one problem,
+# because they are one problem.
+BRIDGE_HOURS = 6
+
+# How far a station's median pressure may sit from the standard-atmosphere
+# value for its stated elevation before the elevation or the barometer is
+# wrong. Real synoptic swings reach about 40 hPa peak to peak, but they
+# average out: a *median* that is 25 hPa off cannot be weather.
+PRESSURE_ELEVATION_TOLERANCE_HPA = 25.0
+
+# A spike must jump out and back again. Requiring both legs to break the rate
+# limit, in opposite directions, is what separates a bad reading from a real
+# and very fast change, which goes one way and stays there.
+SPIKE_REQUIRES_RETURN = True
+
+# A spike must also beat this multiple of the station's own 99th-percentile
+# reading-to-reading change. Three is enough that ordinary sensor noise never
+# reaches it, and low enough that a sensor writing its error code always does.
+# The failure mode is deliberately one-sided: a station whose readings are
+# already full of spikes raises its own bar and under-reports, rather than
+# burying the coordinator in rows.
+SPIKE_NOISE_MULTIPLE = 3.0
