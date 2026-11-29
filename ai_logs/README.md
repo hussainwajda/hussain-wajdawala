@@ -13,3 +13,19 @@ into committed code before a test caught them:
   degenerate boundary rather than the real step
 - a digit-transposition check that "explained" coordinates that were already
   correct
+
+## What is in here
+
+`claude-code-session-01.jsonl` is the raw session record from Claude Code,
+copied straight out of its own store and not tidied: every prompt I typed,
+every reply, every tool call and its output, the compaction summary, and the
+turns where I was told the approach was wrong. One line of JSON per event.
+
+Two notes on it, so nothing looks hidden:
+
+- One string is replaced. My other account's email address appears in the
+  harness metadata on many lines and is now `[redacted-second-email]`. The
+  address on line 2 of the README is untouched. Nothing else was changed.
+- The data pack is not in here. Eight fragments of station rows and a handful
+  of NMEA sentences appear where I was reading evidence; the pack itself was
+  never pasted into a prompt, and it is not committed anywhere in this repo.
