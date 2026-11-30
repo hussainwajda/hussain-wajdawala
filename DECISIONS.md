@@ -7,25 +7,25 @@
 > deliberately kept outside this repository.
 
 ## 1. The visit
-
-<!-- Which station, what exactly the technician does in the hour, what they
-     check first, and why that station and not the second-best one. -->
+First visit revealed the S06 where clock ran 6 hours behind UTC from 24 march 10:10 and still wrong on the last day of pack. Its own gps receiver proves that: 
+Accross 430 NMEA sentences the logger's timestamp and the GPRMC payload had differ by 21,599 sec. The maintainance log on that day states that "The clock showed the right time on the screen so i left it",  it showed local time. Why S06 and not S07: S06 is live, which spoils all seven columns, and takes five minutes with nothing carried to site. S07's anemometer reads 0.24× true wind, but that's one column and needs its calibration constant brought along, so it can't be closed inside the hour. First thing the technician checks: logger clock against GPS time, on the screen, before touching anything.
 
 ## 2. My least certain call
-
-<!-- The decision in flags.csv I am least sure about, the evidence each way,
-     and the single piece of information that would settle it. -->
+- S02's pressure, +8.3 hPa from 22 march.
+- Board swapped 21 march, log says "Didn't calibrate".
+- Accross that step network rose to 4.6 hPa and S02 rose 12.6.
+- the science teacher thought the old board was the wrong one — the data says the opposite.
+- Settles it: one reading from a calibrated reference barometer standing at S02.
 
 ## 3. Where the AI was wrong
-
-<!-- One or two moments an AI tool gave me something plausible but wrong.
-     Quote it briefly and say how I noticed. -->
+- Irradiance grouped by UTC calendar day → all eight stations "peaked 30 minutes early." Noticed because eight independent loggers failed and they cannot fail identically.
+- Changepoint split chosen by largest median difference → lands on a degenerate boundary, not the real step. A unit test on [0]*15 + [10]*15 + [20]*15 caught it.
 
 ## 4. Next year
-
-<!-- The same checker running unattended on 500 stations with nobody reading
-     every flag: what changes, what gets dropped, what I would refuse to
-     automate. -->
+- Keep: symptoms and causes separated, so one fault is one row.
+- Add: rank by whether anyone can act, and alert only on changes, never standing differences.
+- Drop: expecting anyone to read every flag.
+- Refuse to automate: applying a correction factor to stored data, and choosing which station gets the visit.
 
 ## 5. By hand
 
