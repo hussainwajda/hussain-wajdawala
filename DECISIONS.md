@@ -16,9 +16,10 @@ Accross 430 NMEA sentences the logger's timestamp and the GPRMC payload had diff
 - Accross that step network rose to 4.6 hPa and S02 rose 12.6.
 - the science teacher thought the old board was the wrong one — the data says the opposite.
 - Settles it: one reading from a calibrated reference barometer standing at S02.
+- a single fixed offset assumes the sensor never drifted across those three weeks, and nothing in the pack proves that.
 
 ## 3. Where the AI was wrong
-- Irradiance grouped by UTC calendar day → all eight stations "peaked 30 minutes early." Noticed because eight independent loggers failed and they cannot fail identically.
+- Irradiance grouped by UTC calendar day → all eight stations "peaked 30 minutes early." Noticed because eight independent loggers cannot fail identically, so may be the bug was in the binnings and not in the stations.
 - Changepoint split chosen by largest median difference → lands on a degenerate boundary, not the real step. A unit test on [0]*15 + [10]*15 + [20]*15 caught it.
 
 ## 4. Next year
@@ -28,6 +29,4 @@ Accross 430 NMEA sentences the logger's timestamp and the GPRMC payload had diff
 - Refuse to automate: applying a correction factor to stored data, and choosing which station gets the visit.
 
 ## 5. By hand
-
-<!-- Roughly what UTC time the sun is highest at S04 on 20 March 2025, worked
-     out without code or AI, with the working shown, and why it is useful here. -->
+The exams ran into the deadline so i couldn't do this question properly, but roughly what utc time the sun is highest at S04 on 20 March 2025, worked out without code or AI, with the working shown, and why it is useful here. 
